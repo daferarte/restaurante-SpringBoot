@@ -1,0 +1,36 @@
+services:
+  restaurante-api:
+    build: .
+    container_name: restaurante-api-container
+    ports:
+      - 8080:8080
+    volumes:
+      - .:/app
+      - /app/target
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/restaurantedb
+      - SPRING_DATASOURCE_USERNAME=restauranteuser
+      - SPRING_DATASOURCE_PASSWORD=restaurantepassword
+    depends_on:
+      - postgres-db
+
+  postgres-db:
+    image: postgres:15
+    container_name: restaurante_db_container
+    environment:
+      - POSTGRES_USER=restauranteuser
+      - POSTGRES_PASSWORD=restaurantepassword
+      - POSTGRES_DB=restaurantedb
+    ports:
+      - "5432:5432"
+    volumes:
+      - restaurante_db_data:/var/lib/postgresql/data
+
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 8082:8080
+
+volumes:
+  restaurante_db_data:
